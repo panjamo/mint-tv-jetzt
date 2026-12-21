@@ -1,0 +1,9 @@
+#!/bin/sh
+# Wie /usr/bin/hypnotix, öffnet aber gleich die Favoriten
+CACHEDIR="${XDG_CACHE_HOME:-$HOME/.cache}"
+mkdir -p "$CACHEDIR/hypnotix/favorites" "$CACHEDIR/hypnotix/yt-dlp"
+touch "$CACHEDIR/hypnotix/favorites/list"
+if [ "$(gsettings get org.x.hypnotix use-local-ytdlp)" = true ]; then
+	export PATH="$CACHEDIR/hypnotix/yt-dlp:$PATH"
+fi
+exec "$HOME/.local/bin/hypnotix-favoriten.py"
