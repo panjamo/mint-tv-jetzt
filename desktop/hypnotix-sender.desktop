@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Hypnotix (Sender öffnen)
+Exec=@HOME@/.local/bin/hypnotix-favoriten %u
+Icon=hypnotix
+NoDisplay=true
+MimeType=x-scheme-handler/hypnotix;
