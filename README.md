@@ -1,4 +1,4 @@
-# tv-jetzt
+# mint-tv-jetzt
 
 Zeigt im Browser, was gerade auf den öffentlich-rechtlichen Sendern läuft. Ein Klick auf ▶ öffnet den Sender in Hypnotix.
 
@@ -17,6 +17,8 @@ Die Programmdaten kommen von epgshare01.online und werden höchstens alle 6 Stun
 Für Linux Mint / Ubuntu. Als normaler Benutzer, ohne sudo:
 
 ```bash
+git clone https://github.com/panjamo/mint-tv-jetzt.git
+cd mint-tv-jetzt
 ./install.sh --pruefen   # zeigt nur, was fehlt
 ./install.sh             # richtet ein
 ```
