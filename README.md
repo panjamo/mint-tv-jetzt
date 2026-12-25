@@ -1,30 +1,40 @@
 # tv-jetzt
 
-- `tv-jetzt.py`: Seite mit dem laufenden Programm der öffentlich-rechtlichen Sender (Menü „TV jetzt“). Klick auf ▶ spielt den Sender in Hypnotix
-- `hypnotix-favoriten [SENDER]`: startet Hypnotix gleich in den Favoriten oder mit einem Sender, auch über `hypnotix://`-Links
+Zeigt im Browser, was gerade auf den öffentlich-rechtlichen Sendern läuft. Ein Klick auf ▶ öffnet den Sender in Hypnotix.
 
-Programmdaten: epgshare01.online, höchstens alle 6 Stunden. Benennt ein Hypnotix-Update `navigate_to` oder `show_favorites`
-um, muss `hypnotix-favoriten.py` angepasst werden.
+## Bestandteile
+
+| Datei | Zweck |
+|---|---|
+| `bin/tv-jetzt.py` | baut die Programmseite und öffnet sie, im Menü als „TV jetzt“ |
+| `bin/hypnotix-favoriten` | startet Hypnotix gleich in den Favoriten, mit Sendername oder `hypnotix://`-Link sofort im Sender |
+| `bin/hypnotix-favoriten.py` | der eigentliche Starter; Hypnotix selbst bleibt unverändert |
+
+Die Programmdaten kommen von epgshare01.online und werden höchstens alle 6 Stunden geladen. Kein Hintergrunddienst.
 
 ## Einrichten
 
-```
+Für Linux Mint / Ubuntu. Als normaler Benutzer, ohne sudo:
+
+```bash
 ./install.sh --pruefen   # zeigt nur, was fehlt
-./install.sh             # richtet ein, fragt vor sudo und vor dem Einschalten von Timern
+./install.sh             # richtet ein
 ```
 
-Beliebig oft ausführbar. Vorhandene andere Dateien werden als `.vorher` beiseitegelegt. Passwörter und Schlüssel
-sind nie im Repo; was von Hand nötig ist, steht am Ende der Ausgabe. `einrichten.sh` enthält die gemeinsamen
-Funktionen und ist in allen Repos gleich.
+Das Skript fragt, bevor es Pakete installiert, und lässt sich beliebig oft ausführen. Vorhandene andere Dateien
+legt es als `.vorher` beiseite. Was von Hand zu tun bleibt, steht am Ende der Ausgabe.
 
-## Aufbau
+Damit ▶ funktioniert, müssen die Sender in Hypnotix als Favoriten markiert sein. Senderliste und Namen stehen oben in `tv-jetzt.py`.
 
-- `bin/` → `~/.local/bin/`
-- `desktop/` → `~/.local/share/applications/` (Vorlagen); `hypnotix.desktop` überdeckt den Menüeintrag des Pakets
+## Wenn etwas nicht mehr geht
 
-Änderungen immer hier machen, nicht die Verknüpfungen ersetzen (z. B. mit `sed -i`). Sie wirken sofort.
-`.desktop`-Dateien sind Vorlagen (`@HOME@`): nach Änderungen `./install.sh` ausführen.
+`hypnotix-favoriten.py` greift in Hypnotix ein (`navigate_to`, `show_favorites`). Benennt ein Update diese Funktionen um, muss es
+angepasst werden. Zum Abschalten `~/.local/share/applications/hypnotix.desktop` löschen.
 
-## Geschichte
+Installiert werden Verknüpfungen in dieses Repo: Den Ordner also behalten und Änderungen hier machen, sie wirken sofort.
+Ausnahme sind die Vorlagen in `desktop/` (`@HOME@`), nach deren Änderung `./install.sh` nochmals ausführen.
 
-Entstanden mit Claude Code. Die Commits vor dem 25.12.2026 sind nachträglich aus alten Sessions wiederhergestellt; Zwischenstände innerhalb weniger Minuten sind zusammengefasst.
+---
+
+Entstanden mit [Claude Code](https://claude.com/claude-code). `einrichten.sh` enthält die Funktionen von `install.sh` und ist in allen
+meinen Repos gleich.
