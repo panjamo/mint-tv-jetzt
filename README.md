@@ -36,6 +36,10 @@ angepasst werden. Zum Abschalten `~/.local/share/applications/hypnotix.desktop` 
 Installiert werden Verknüpfungen in dieses Repo: Den Ordner also behalten und Änderungen hier machen, sie wirken sofort.
 Ausnahme sind die Vorlagen in `desktop/` (`@HOME@`), nach deren Änderung `./install.sh` nochmals ausführen.
 
+## Lizenz
+
+[MIT](LICENSE)
+
 ---
 
 Entstanden mit [Claude Code](https://claude.com/claude-code). `einrichten.sh` enthält die Funktionen von `install.sh` und ist in allen
