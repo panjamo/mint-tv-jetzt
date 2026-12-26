@@ -44,6 +44,18 @@ _erster_start = [True]
 _fenster = []
 
 
+def abspielen(self, channel, versuche=50):
+    """Erst abspielen, wenn Hypnotix seinen Player angelegt hat. Sonst legen
+    beim Start play_async und der realize-Handler gleichzeitig je einen
+    mpv-Player an, und der verwaiste spielt im Hintergrund weiter."""
+    if self.mpv is None and versuche > 0:
+        self.channel_stack.set_visible_child_name("channel_page")
+        GLib.timeout_add(100, abspielen, self, channel, versuche - 1)
+    else:
+        self.play_async(channel)
+    return False
+
+
 def favoriten_zeigen(self, sender=None):
     self.show_favorites()
     if sender:
@@ -51,7 +63,7 @@ def favoriten_zeigen(self, sender=None):
             if norm(row.channel.name) == norm(sender):
                 self.channels_listbox.select_row(row)
                 self.active_channel = row.channel
-                self.play_async(row.channel)
+                abspielen(self, row.channel)
                 break
         else:
             print(f"Sender nicht in den Favoriten: {sender}")
