@@ -28,6 +28,18 @@ legt es als `.vorher` beiseite. Was von Hand zu tun bleibt, steht am Ende der Au
 
 Die Seite zeigt nur die Sender, die in Hypnotix Favoriten sind, in derselben Reihenfolge (gelesen aus `~/.cache/hypnotix/favorites/list`). Fehlt die Datei, erscheinen alle Sender. Ein neuer Favorit erscheint nur, wenn er in der Senderliste oben in `tv-jetzt.py` steht, denn dort ist er dem Sender in den Programmdaten zugeordnet.
 
+## Hypnotix-Einstellung: Pan-Scan
+
+Damit Sendungen mit schwarzen Balken das Bild füllen, steht Pan-Scan in den mpv-Optionen von Hypnotix auf 1
+(Einstellungen → mpv-Optionen, oder per Befehl). Das wird nicht von `install.sh` gesetzt:
+
+```bash
+gsettings set org.x.hypnotix mpv-options 'hwdec=auto-safe panscan=1.0'
+```
+
+Vorhandene Optionen dabei beibehalten, `gsettings get org.x.hypnotix mpv-options` zeigt sie. An den Bildrändern wird
+dann etwas abgeschnitten.
+
 ## Wenn etwas nicht mehr geht
 
 `hypnotix-favoriten.py` greift in Hypnotix ein (`navigate_to`, `show_favorites`). Benennt ein Update diese Funktionen um, muss es
