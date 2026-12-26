@@ -4,7 +4,7 @@
 Lädt freie XMLTV-Programmdaten (max. alle 6 h), baut eine HTML-Seite
 und öffnet sie im Browser. Kein Hintergrunddienst.
 """
-import gzip, html, json, os, sys, time, urllib.request, webbrowser
+import gzip, html, json, os, re, sys, time, urllib.request, webbrowser
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone, timedelta
 
@@ -24,8 +24,25 @@ SENDER = [
     ("BR.de", "BR", "BR Nord"), ("HR.de", "hr", "HR"), ("MDR.de", "MDR", "MDR Sachsen"),
     ("NDR.de", "NDR", "NDR Hamburg"), ("RBB.de", "rbb", "RBB Berlin"),
     ("SWR/SR.de", "SWR", "SWR Rheinland-Pfalz"), ("WDR.de", "WDR", "WDR"),
+    ("SWR/SR.de", "SR", "SR"),  # epgshare01 führt SR nur zusammen mit SWR
 ]
-IDS = {s[0] for s in SENDER}
+FAVORITEN = os.path.expanduser("~/.cache/hypnotix/favorites/list")
+
+
+def norm(name):
+    return name.replace("Ⓖ", "").strip().casefold()
+
+
+def auswahl():
+    """Nur Sender, die in Hypnotix Favorit sind, in deren Reihenfolge.
+    Ohne Favoritendatei: alle Sender aus SENDER."""
+    try:
+        with open(FAVORITEN, encoding="utf-8", errors="ignore") as f:
+            favs = [m.group(1) for m in map(re.compile(r'tvg-name="([^"]*)"').search, f) if m]
+    except OSError:
+        return SENDER
+    nach_name = {norm(s[2]): s for s in SENDER if s[2]}
+    return [nach_name[norm(n)] for n in favs if norm(n) in nach_name]
 
 
 def laden():
@@ -48,7 +65,8 @@ def zeit(s):
     return int(datetime.strptime(s, "%Y%m%d%H%M%S %z").timestamp())
 
 
-def lesen():
+def lesen(sender):
+    IDS = {s[0] for s in sender}
     jetzt = time.time()
     von, bis = jetzt - 6 * 3600, jetzt + 30 * 3600
     daten = {s: [] for s in IDS}
@@ -70,7 +88,7 @@ def lesen():
             el.clear()
     for v in daten.values():
         v.sort(key=lambda p: p["a"])
-    return [{"n": name, "h": hyp, "p": daten[sid]} for sid, name, hyp in SENDER]
+    return [{"n": name, "h": hyp, "p": daten[sid]} for sid, name, hyp in sender]
 
 
 SEITE = r"""<!DOCTYPE html>
@@ -155,7 +173,7 @@ zeichnen();setInterval(zeichnen,30000);
 
 def main():
     laden()
-    daten = lesen()
+    daten = lesen(auswahl())
     stand = datetime.fromtimestamp(os.path.getmtime(EPG)).strftime("%d.%m. %H:%M")
     seite = (SEITE.replace("__DATEN__", json.dumps(daten, ensure_ascii=False).replace("</", "<\\/"))
                   .replace("__STAND__", stand))

@@ -26,7 +26,7 @@ cd mint-tv-jetzt
 Das Skript fragt, bevor es Pakete installiert, und lässt sich beliebig oft ausführen. Vorhandene andere Dateien
 legt es als `.vorher` beiseite. Was von Hand zu tun bleibt, steht am Ende der Ausgabe.
 
-Damit ▶ funktioniert, müssen die Sender in Hypnotix als Favoriten markiert sein. Senderliste und Namen stehen oben in `tv-jetzt.py`.
+Die Seite zeigt nur die Sender, die in Hypnotix Favoriten sind, in derselben Reihenfolge (gelesen aus `~/.cache/hypnotix/favorites/list`). Fehlt die Datei, erscheinen alle Sender. Ein neuer Favorit erscheint nur, wenn er in der Senderliste oben in `tv-jetzt.py` steht, denn dort ist er dem Sender in den Programmdaten zugeordnet.
 
 ## Wenn etwas nicht mehr geht
 
