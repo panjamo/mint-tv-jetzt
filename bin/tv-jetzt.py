@@ -88,7 +88,7 @@ def lesen(sender):
             el.clear()
     for v in daten.values():
         v.sort(key=lambda p: p["a"])
-    return [{"n": name, "h": hyp, "p": daten[sid]} for sid, name, hyp in sender]
+    return [{"n": hyp or name, "h": hyp, "p": daten[sid]} for sid, name, hyp in sender]
 
 
 SEITE = r"""<!DOCTYPE html>
