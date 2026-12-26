@@ -1,7 +1,8 @@
 #!/bin/sh
 # Wie /usr/bin/hypnotix, öffnet aber gleich die Favoriten.
-# Mit Argument (Sendername oder hypnotix://Name): laufendes Hypnotix beenden
-# und diesen Sender abspielen.
+# Mit Argument (Sendername oder hypnotix://Name): diesen Sender abspielen.
+# Läuft Hypnotix schon über diesen Starter, schaltet es nur um; sonst wird
+# das laufende Hypnotix beendet und neu gestartet.
 CACHEDIR="${XDG_CACHE_HOME:-$HOME/.cache}"
 mkdir -p "$CACHEDIR/hypnotix/favorites" "$CACHEDIR/hypnotix/yt-dlp"
 touch "$CACHEDIR/hypnotix/favorites/list"
@@ -9,6 +10,7 @@ if [ "$(gsettings get org.x.hypnotix use-local-ytdlp)" = true ]; then
 	export PATH="$CACHEDIR/hypnotix/yt-dlp:$PATH"
 fi
 if [ -n "$1" ]; then
+	"$HOME/.local/bin/hypnotix-favoriten.py" --fern "$1" && exit 0
 	MUSTER='hypnotix-favoriten\.py|/usr/lib/hypnotix/hypnotix\.py'
 	laeuft() { pgrep -x hypnotix >/dev/null || pgrep -f "$MUSTER" >/dev/null; }
 	pkill -x hypnotix; pkill -f "$MUSTER"

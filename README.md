@@ -7,7 +7,7 @@ Zeigt im Browser, was gerade auf den öffentlich-rechtlichen Sendern läuft. Ein
 | Datei | Zweck |
 |---|---|
 | `bin/tv-jetzt.py` | baut die Programmseite und öffnet sie, im Menü als „TV jetzt“ |
-| `bin/hypnotix-favoriten` | startet Hypnotix gleich in den Favoriten, mit Sendername oder `hypnotix://`-Link sofort im Sender |
+| `bin/hypnotix-favoriten` | startet Hypnotix gleich in den Favoriten, mit Sendername oder `hypnotix://`-Link sofort im Sender; läuft es schon, wird nur umgeschaltet (D-Bus-Aktion `sender`) |
 | `bin/hypnotix-favoriten.py` | der eigentliche Starter; Hypnotix selbst bleibt unverändert |
 
 Die Programmdaten kommen von epgshare01.online und werden höchstens alle 6 Stunden geladen. Kein Hintergrunddienst.

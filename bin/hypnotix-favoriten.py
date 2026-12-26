@@ -5,6 +5,9 @@
 import sys
 from urllib.parse import unquote
 
+fern = len(sys.argv) > 1 and sys.argv[1] == "--fern"
+if fern:
+    del sys.argv[1]
 sender = None
 if len(sys.argv) > 1 and sys.argv[1].strip():
     sender = sys.argv[1]
@@ -12,11 +15,24 @@ if len(sys.argv) > 1 and sys.argv[1].strip():
         sender = unquote(sender[len("hypnotix:"):].lstrip("/")).rstrip("/")
 del sys.argv[1:]
 
+from gi.repository import Gio, GLib
+
+if fern:
+    # Sender an ein laufendes Hypnotix (über diesen Starter gestartet) schicken.
+    # Exit 0 = erledigt, 1 = keine passende Instanz.
+    try:
+        Gio.bus_get_sync(Gio.BusType.SESSION).call_sync(
+            "org.x.hypnotix", "/org/x/hypnotix", "org.freedesktop.Application",
+            "ActivateAction", GLib.Variant("(sava{sv})", ("sender", [GLib.Variant("s", sender)], {})),
+            None, Gio.DBusCallFlags.NONE, 3000, None)
+        sys.exit(0)
+    except GLib.Error:
+        sys.exit(1)
+
 sys.path.insert(0, "/usr/lib/hypnotix")
 sys.argv[0] = "/usr/lib/hypnotix/hypnotix.py"
 
 import hypnotix
-from gi.repository import Gio, GLib
 
 
 def norm(name):
@@ -25,9 +41,10 @@ def norm(name):
 
 _navigate_to = hypnotix.MainWindow.navigate_to
 _erster_start = [True]
+_fenster = []
 
 
-def favoriten_zeigen(self):
+def favoriten_zeigen(self, sender=None):
     self.show_favorites()
     if sender:
         for row in self.channels_listbox.get_children():
@@ -42,14 +59,26 @@ def favoriten_zeigen(self):
 
 
 def navigate_to(self, page, *args, **kwargs):
+    if not _fenster:
+        _fenster.append(self)
     _navigate_to(self, page, *args, **kwargs)
     if page == "landing_page" and _erster_start[0]:
         _erster_start[0] = False
         if self.favorite_data:
-            GLib.idle_add(favoriten_zeigen, self)
+            GLib.idle_add(favoriten_zeigen, self, sender)
 
 
 hypnotix.MainWindow.navigate_to = navigate_to
 
+def sender_aktion(_aktion, wert):
+    if _fenster:
+        fenster = _fenster[0]
+        fenster.window.present()
+        GLib.idle_add(favoriten_zeigen, fenster, wert.get_string())
+
+
 app = hypnotix.MyApplication("org.x.hypnotix", Gio.ApplicationFlags.FLAGS_NONE)
+aktion = Gio.SimpleAction.new("sender", GLib.VariantType.new("s"))
+aktion.connect("activate", sender_aktion)
+app.add_action(aktion)
 app.run()
